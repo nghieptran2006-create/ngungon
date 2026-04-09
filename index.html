@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arduino LCD Simulation</title>
+    <style>
+        /* Định dạng nền đen giống môi trường kỹ thuật */
+        body {
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* Khung màn hình LCD 20x4 */
+        .lcd-container {
+            background-color: #2b5d2b; /* Màu nền xanh đặc trưng của LCD */
+            width: 400px;
+            height: 200px;
+            padding: 20px;
+            border: 15px solid #333;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5), inset 0 0 20px rgba(0,0,0,0.8);
+            position: relative;
+        }
+
+        .lcd-screen {
+            color: #000;
+            font-weight: bold;
+            font-size: 22px;
+            line-height: 1.4;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .line {
+            height: 30px;
+            white-space: pre; /* Giữ khoảng trắng giống LCD */
+        }
+
+        /* Hiệu ứng nhấp nháy cho text */
+        .blink {
+            animation: blinker 0.6s step-start infinite;
+        }
+
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+
+        /* Màu chữ khi LCD sáng đèn */
+        .active-text {
+            text-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+
+<div class="lcd-container">
+    <div class="lcd-screen" id="screen">
+        <div class="line" id="line0"></div>
+        <div class="line" id="line1"></div>
+        <div class="line" id="line2"></div>
+        <div class="line" id="line3"></div>
+    </div>
+</div>
+
+<script>
+    const lines = [
+        document.getElementById('line0'),
+        document.getElementById('line1'),
+        document.getElementById('line2'),
+        document.getElementById('line3')
+    ];
+
+    async function startSimulation() {
+        // --- Giai đoạn 1: Chờ khởi động (tương đương delay 10s trong setup) ---
+        // Ở đây mình rút ngắn lại 2s cho đỡ đợi lâu nhé!
+        await new Promise(r => setTimeout(r, 2000));
+
+        // --- Giai đoạn 2: Loading ---
+        lines[0].innerText = "     LOVE TECH";
+        lines[2].innerText = "  LOADING... 0%";
+
+        for (let i = 0; i < 20; i++) {
+            await new Promise(r => setTimeout(r, 400));
+            
+            // Vẽ thanh loading ở dòng 3
+            let bar = "█".repeat(i + 1);
+            lines[3].innerText = bar;
+
+            // Cập nhật phần trăm ở dòng 2
+            let percent = (i + 1) * 5;
+            lines[2].innerText = `  LOADING... ${percent}%`;
+        }
+
+        await new Promise(r => setTimeout(r, 2000));
+        clearScreen();
+
+        // --- Giai đoạn 3: Loop (Lời chúc) ---
+        runLoop();
+    }
+
+    async function runLoop() {
+        while (true) {
+            lines[0].innerText = "        BE OI";
+            lines[1].innerText = "    NGU NGOAN NHA";
+            lines[3].innerText = "             GOODNIGHT";
+
+            // Hiệu ứng chạy trái tim (dòng 2)
+            let hearts = "";
+            for (let i = 0; i < 20; i++) {
+                hearts += "♥";
+                lines[2].innerText = hearts;
+                await new Promise(r => setTimeout(r, 200));
+            }
+
+            // Hiệu ứng chữ nhấp nháy
+            for (let i = 0; i < 8; i++) {
+                lines[1].classList.add('blink');
+                await new Promise(r => setTimeout(r, 160));
+                // Trong web ta dùng CSS class để blink sẽ mượt hơn
+            }
+            lines[1].classList.remove('blink');
+
+            await new Promise(r => setTimeout(r, 1000));
+            clearScreen();
+            await new Promise(r => setTimeout(r, 300));
+        }
+    }
+
+    function clearScreen() {
+        lines.forEach(l => {
+            l.innerText = "";
+            l.classList.remove('blink');
+        });
+    }
+
+    startSimulation();
+</script>
+
+</body>
+</html>
